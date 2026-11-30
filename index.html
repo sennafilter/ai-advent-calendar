@@ -7,7 +7,7 @@
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-/* Layout: night sky, headline on the left, a snowy red-brick townhouse on the right. 24 windows with scrambled numbers (like a felt advent tree); each one swings open to a lit room and a lesson card. */
+/* Layout: night sky, headline on the left, a snowy red-brick townhouse on the right. 24 windows with scrambled numbers; each opens a full lesson page (plain English, analogy, under the hood, uses, cheat sheet, try it). */
 :root {
   --sky-top: #0f1633;
   --sky-bot: #222c5c;
@@ -28,6 +28,8 @@
   --card: #f7f1e4;
   --card-ink: #1d2236;
   --card-muted: #596079;
+  --card-line: #d9cfb8;
+  --tint: #efe6d2;
   --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
@@ -47,7 +49,6 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 }
-/* stars and snowfall */
 body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 body::before {
   background-image:
@@ -102,8 +103,7 @@ h1 em { font-style: normal; color: var(--gold); display: block; margin-top: 6px;
 .roof::before { content: ""; position: absolute; left: 7%; right: 7%; top: 0; height: 14px; background: var(--snow); border-radius: 7px; }
 .roof .attic { position: absolute; left: 50%; bottom: 0; width: 38px; height: 38px; transform: translateX(-50%); background: var(--trim); border-radius: 19px 19px 0 0; }
 .roof .attic::after { content: ""; position: absolute; inset: 5px 5px 0; background: var(--glow); border-radius: 14px 14px 0 0; }
-.lights { position: relative; z-index: 2; height: 10px; margin-top: -6px; background-image: radial-gradient(4px 4px at 50% 50%, #ff6b5f 96%, transparent), radial-gradient(4px 4px at 50% 50%, #ffd45f 96%, transparent), radial-gradient(4px 4px at 50% 50%, #6fdc9a 96%, transparent), radial-gradient(4px 4px at 50% 50%, #7fb4ff 96%, transparent); background-size: 100% 100%; }
-.lights { display: flex; justify-content: space-around; padding: 0 3%; background: none; }
+.lights { position: relative; z-index: 2; height: 10px; margin-top: -6px; display: flex; justify-content: space-around; padding: 0 3%; }
 .lights i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
 @keyframes twinkle { 50% { opacity: .45; } }
 
@@ -153,26 +153,57 @@ h1 em { font-style: normal; color: var(--gold); display: block; margin-top: 6px;
 .c2 { --cover: var(--cream); }
 .c3 { --cover: #2d6a62; }
 
-/* lesson card */
-dialog { border: 0; padding: 0; background: transparent; color: var(--card-ink); width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: visible; }
-dialog::backdrop { background: rgba(8, 11, 30, .78); }
-.card { background: var(--card); border-radius: 18px; padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.5); border-top: 8px solid var(--brick); }
-.card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.daytag { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--brick); }
-.x { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--card-muted); padding: 2px 8px; border-radius: 6px; }
-.x:hover { color: var(--card-ink); }
-.card h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 6vw, 40px); line-height: 1.05; margin: 0; text-wrap: balance; }
-.analogy { font-family: var(--display); font-weight: 500; font-size: clamp(18px, 3.2vw, 21px); line-height: 1.4; margin: 0; }
-.block { display: flex; flex-direction: column; gap: 4px; }
-.label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--card-muted); }
-.block p { margin: 0; }
-.oneline { border-top: 2px dashed #d3c9b2; padding-top: 14px; font-weight: 700; margin: 0; }
-.nav { display: flex; justify-content: space-between; gap: 10px; }
-.nav button { font: inherit; font-weight: 700; font-size: 15px; background: var(--card-ink); color: var(--card); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
-.nav button:hover { background: #343c5c; }
+/* lesson page */
+dialog { border: 0; padding: 0; background: transparent; color: var(--card-ink); width: min(820px, calc(100vw - 16px)); max-height: calc(100vh - 16px); max-width: none; overflow: visible; }
+dialog::backdrop { background: rgba(8, 11, 30, .82); }
+.sheet { background: var(--card); border-radius: 18px; max-height: calc(100vh - 16px); overflow-y: auto; box-shadow: 0 24px 70px rgba(0,0,0,.55); overscroll-behavior: contain; }
+.sh-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 24px; background: var(--brick); color: #fff6e6; }
+.daytag { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.x { background: rgba(255,255,255,.14); border: 0; font-size: 24px; line-height: 1; cursor: pointer; color: #fff6e6; width: 38px; height: 38px; border-radius: 50%; }
+.x:hover { background: rgba(255,255,255,.26); }
+.sh-body { padding: 30px clamp(18px, 5vw, 48px) 32px; display: flex; flex-direction: column; gap: 30px; }
+.eyebrow { margin: 0 0 4px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--brick); }
+.sheet h2 { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 7vw, 56px); line-height: 1.02; margin: 0; text-wrap: balance; }
+.tagline { margin: 10px 0 0; font-family: var(--display); font-weight: 500; font-size: clamp(18px, 3vw, 23px); line-height: 1.3; color: var(--card-muted); }
+.sheet h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--card-muted); display: flex; align-items: center; gap: 10px; }
+.sheet h3::after { content: ""; flex: 1; height: 2px; background: var(--card-line); }
+.sheet p { margin: 0; }
+.plain { font-size: 19px; line-height: 1.6; }
+.ana { background: #fff; border: 2px solid var(--card-ink); border-radius: 14px; padding: 18px 20px; box-shadow: 5px 5px 0 var(--card-ink); }
+.ana b { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brick); margin-bottom: 6px; }
+.ana p { font-family: var(--display); font-weight: 500; font-size: clamp(18px, 2.8vw, 21px); line-height: 1.4; }
+.hood { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: h; }
+.hood li { counter-increment: h; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; align-items: start; }
+.hood li::before { content: counter(h); width: 38px; height: 38px; border-radius: 50%; background: var(--card-ink); color: var(--card); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 18px; }
+.hood strong { display: block; font-family: var(--display); font-weight: 600; font-size: 19px; margin-bottom: 2px; }
+.uses { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.uses li { background: var(--tint); border-radius: 12px; padding: 14px 14px 16px; font-size: 15px; line-height: 1.45; }
+.uses li b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; margin-bottom: 4px; }
+.cheat { background: var(--card-ink); color: var(--card); border-radius: 14px; padding: 20px 22px 22px; }
+.cheat h3 { color: var(--glow); }
+.cheat h3::after { background: rgba(255,255,255,.2); }
+.cheat dl { margin: 0; display: grid; gap: 10px; }
+.cheat div { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr); gap: 14px; align-items: baseline; }
+.cheat dt { font-family: var(--display); font-weight: 600; color: var(--glow); font-size: 17px; }
+.cheat dd { margin: 0; font-size: 15px; line-height: 1.45; color: #e7e1d2; }
+.mix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mix div { border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.45; }
+.mix .myth { background: #f3d9d3; }
+.mix .truth { background: #d6e8d9; }
+.mix b { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
+.mix .myth b { color: #8f2b2b; }
+.mix .truth b { color: #25603a; }
+.tryit { border: 2px dashed var(--card-ink); border-radius: 14px; padding: 16px 18px; display: grid; gap: 10px; }
+.tryit code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.5; background: #fff; border-radius: 8px; padding: 12px 14px; display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy { justify-self: start; font: inherit; font-weight: 700; font-size: 14px; background: var(--card-ink); color: var(--card); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.one { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3.4vw, 26px); line-height: 1.3; text-align: center; text-wrap: balance; padding: 6px 0; }
+.nav { display: flex; justify-content: space-between; gap: 10px; border-top: 2px solid var(--card-line); padding-top: 20px; }
+.nav button { font: inherit; font-weight: 700; font-size: 15px; background: var(--card-ink); color: var(--card); border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer; }
+.nav button:hover, .copy:hover { background: #343c5c; }
 .nav button:disabled { opacity: .3; cursor: default; }
-.nav button:focus-visible, .x:focus-visible, .reset:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-@media (max-width: 480px) { .wall { padding: 20px 14px 0; } .windows { gap: 20px 10px; } .sill { font-size: 12px; height: 18px; } .win { padding-bottom: 15px; } }
+.nav button:focus-visible, .x:focus-visible, .reset:focus-visible, .copy:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 640px) { .uses { grid-template-columns: minmax(0, 1fr); } .mix { grid-template-columns: minmax(0, 1fr); } .cheat div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+@media (max-width: 480px) { .wall { padding: 20px 14px 0; } .windows { gap: 20px 10px; } .sill { font-size: 12px; height: 18px; } .win { padding-bottom: 15px; } .plain { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { body::after { animation: none; } .lights i { animation: none; } .l, .r, .bar > i, .glass, .term { transition: none; } .win:hover .l, .win:hover .r { transform: none; } }
 </style>
 
@@ -180,9 +211,9 @@ dialog::backdrop { background: rgba(8, 11, 30, .78); }
   <section class="intro">
     <div class="kicker">24 windows · 24 ideas</div>
     <h1>If you want to learn the fundamentals of AI this holiday season, <em>I built you an advent calendar.</em></h1>
-    <p class="sub">Each window hides one idea, explained with a plain-English analogy and a real-world use.</p>
+    <p class="sub">Each window opens a full lesson: plain English, an analogy, how it works under the hood, real uses, and a cheat sheet.</p>
     <ul class="how">
-      <li>Open one window a day. It takes about a minute.</li>
+      <li>Open one window a day. Each lesson takes about five minutes.</li>
       <li>The numbers are scrambled, so find today's window.</li>
       <li>By December 24 you'll know the words everyone keeps using.</li>
     </ul>
@@ -210,43 +241,247 @@ dialog::backdrop { background: rgba(8, 11, 30, .78); }
 </div>
 
 <dialog id="dlg" aria-labelledby="t">
-  <div class="card">
-    <div class="card-top"><span class="daytag" id="daytag"></span><button class="x" id="close" type="button" aria-label="Close">×</button></div>
-    <h2 id="t"></h2>
-    <p class="analogy" id="analogy"></p>
-    <div class="block"><span class="label">In real life</span><p id="real"></p></div>
-    <p class="oneline" id="one"></p>
-    <div class="nav"><button id="prev" type="button">← Previous</button><button id="next" type="button">Next →</button></div>
+  <div class="sheet" id="sheet">
+    <div class="sh-top"><span class="daytag" id="daytag"></span><button class="x" id="close" type="button" aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <header>
+        <p class="eyebrow">A closer look at</p>
+        <h2 id="t"></h2>
+        <p class="tagline" id="tag"></p>
+      </header>
+      <section><h3>In plain English</h3><p class="plain" id="plain"></p></section>
+      <section class="ana"><b>Think of it this way</b><p id="ana"></p></section>
+      <section><h3>Under the hood</h3><ol class="hood" id="hood"></ol></section>
+      <section><h3>Real-world uses</h3><ul class="uses" id="uses"></ul></section>
+      <section class="cheat"><h3>Cheat sheet</h3><dl id="cheat"></dl></section>
+      <section><h3>Common mix-up</h3><div class="mix"><div class="myth"><b>The myth</b><span id="myth"></span></div><div class="truth"><b>The reality</b><span id="truth"></span></div></div></section>
+      <section><h3>Try it yourself</h3><div class="tryit"><code id="tryit"></code><button class="copy" id="copy" type="button">Copy prompt</button></div></section>
+      <p class="one" id="one"></p>
+      <nav class="nav"><button id="prev" type="button">← Previous</button><button id="next" type="button">Next →</button></nav>
+    </div>
   </div>
 </dialog>
 
 <script>
-var DAYS = [
-  ["Prompt", "Think of ordering at a restaurant. Say \"a burger\" and you get a burger. Say \"medium-rare, no onions, extra pickles\" and you get the one you actually wanted.", "Asking \"summarize this email\" gets a vague blob. Asking \"summarize this email in three bullets for my boss and flag any deadlines\" gets something you can forward.", "A prompt is the instruction you give an AI, and clearer instructions get better answers."],
-  ["Tokens", "The AI doesn't read words. It reads Lego bricks of text. Common words are one brick, and rare words get snapped together from several.", "Usage limits and pricing are counted in tokens, not words. One token is roughly three quarters of a word, so \"unbelievable\" costs more than \"cat\".", "A token is the small chunk of text an AI reads and writes, and everything is measured in them."],
-  ["Models", "Picture a chef who has cooked a million meals. The model is the trained chef, not the recipe book. All that practice is baked into how they cook.", "Claude, GPT and Gemini are all models. Some are fast and cheap for quick jobs, others are slower and deeper for hard problems. You pick the chef for the meal.", "A model is the trained AI system that turns your question into an answer."],
-  ["Training data", "Think of everything a child hears before they ever speak a sentence. What goes in shapes what comes out.", "A model that never read legal contracts will be shaky at drafting them. That's why companies care so much about what their AI learned from.", "An AI can only be as good, and as fair, as the material it learned from."],
-  ["Context window", "Think of a desk. The AI can only use what's on the desk right now. When the desk fills up, the oldest papers slide off the edge.", "Pasting a 200-page report only works if it fits on the desk. In a very long chat, the AI may forget what you told it at the start.", "The context window is how much text an AI can keep in view at one time."],
-  ["Neural network", "Imagine a huge wall of dimmer switches. Each one takes a signal in, turns it up or down a little, and passes it on. Billions of them together can spot a cat or finish your sentence.", "Your phone unlocking when it sees your face. Spam filters. The autocomplete in your email.", "A neural network is layers of simple adjustable switches that together learn patterns."],
-  ["Parameters", "Those dimmer switches have settings. Parameters are the settings. Training is the long process of nudging billions of dials until the output gets good.", "When you see \"7B\" or \"70B\" in a model's name, that's billions of parameters. Bigger isn't always better: smaller models can run on a laptop or phone.", "Parameters are the learned dials inside a model, and more of them usually means more capability and more cost."],
-  ["Embeddings", "Imagine a map where meaning is location. \"Dog\" and \"puppy\" live on the same street. \"Invoice\" is across town.", "A music app suggesting songs that sit near the ones you already love. A photo app grouping pictures of beaches together.", "Embeddings turn words and ideas into coordinates so a computer can tell which things mean similar stuff."],
-  ["Semantic search", "Picture a librarian who understands what you mean, not just what you typed. Ask for \"books about feeling stuck at work\" and she hands you career-change memoirs, even though none of them has those words in the title.", "Typing \"send my money back\" into a help center and landing on the refund policy. The words don't match. The meaning does.", "Semantic search finds results by meaning instead of exact keywords."],
-  ["Attention", "Read this: \"The trophy didn't fit in the suitcase because it was too big.\" What is \"it\"? You glanced back at the right word without thinking. Attention lets a model do the same highlighting.", "Translation that gets pronouns right. Summaries that keep the important sentence and drop the filler.", "Attention lets a model decide which earlier words matter most for the word it's writing now."],
-  ["Inference", "Training is studying for the exam. Inference is sitting the exam. The learning is done. Now the model is just answering.", "Every time you press enter in a chat, that's inference. It's why replies take a moment and why each one costs a little to run.", "Inference is the model actually answering, as opposed to learning."],
-  ["Temperature", "Think of a creativity dial. Turn it cold and the model always picks the safest next word. Turn it hot and it takes more adventurous bets.", "Low for pulling numbers out of invoices, where you want the same answer every time. High for brainstorming 20 wild slogans.", "Temperature controls how predictable or surprising an AI's answers are."],
-  ["Hallucination", "Think of the confident friend at a party who never says \"I don't know.\" They produce what sounds right, whether or not they checked.", "An AI inventing a book citation or a policy that doesn't exist. The fix is to give it real documents and ask it to show its sources.", "A hallucination is a fluent, confident answer that happens to be wrong."],
-  ["Prompt engineering", "It's like briefing a new intern. You say who they are for this task, what you want, what the result should look like, and you show one example of a good one.", "A reusable template for your weekly status report: role, goal, format, tone, one sample. Fill in the blanks each week and get a consistent result.", "Prompt engineering is writing instructions the way you'd brief a smart newcomer who knows nothing about your situation."],
-  ["Fine-tuning", "Same chef, but now a month at pastry school. The skills they already had get specialized.", "A bank training a model on years of its own customer replies so it sounds like the bank, not like the internet.", "Fine-tuning is extra training that turns a general model into a specialist."],
-  ["RAG", "Think of an open-book exam. Before answering, the model flips through your documents and finds the right page. RAG stands for retrieval-augmented generation.", "A company chatbot that answers \"where's the IT desk?\" from the real employee handbook instead of guessing.", "RAG means the AI looks things up in your material before it answers."],
-  ["Tool calling", "Give the chef a thermometer and a phone. They don't need to guess the oven temperature or remember the supplier's number.", "AI is shaky at exact math and doesn't know today's weather. With a calculator and a search tool, it asks for the answer and then explains it.", "Tool calling lets an AI use outside helpers for the things it can't do well alone."],
-  ["Agents", "A chatbot answers a question. An agent runs an errand. It makes a plan, tries a step, checks the result, and adjusts.", "\"Find the cheapest Friday flight to Denver and add it to my calendar\" means searching, comparing, and booking across several steps.", "An agent is an AI that works toward a goal over many steps instead of replying once."],
-  ["MCP", "Think of USB-C. One plug shape, and any device connects to any charger. MCP is that plug for AI and tools.", "Connecting an AI assistant to your calendar, your files, and your team chat without anyone building a custom connection for each pair.", "MCP is a shared standard that lets AI assistants plug into the tools and data you already use."],
-  ["Multimodal", "Some people only read. Others can read, look at pictures, and listen. Multimodal models can do all of it.", "Take a photo of your fridge and ask what's for dinner. Upload a chart and ask what changed in March.", "A multimodal model understands more than text: images, audio, and sometimes video."],
-  ["Reasoning", "It's the \"show your work\" rule from math class. Working through the steps usually beats blurting the answer.", "Planning a project timeline or finding a bug. Models that think step by step first make fewer silly mistakes on harder problems.", "Reasoning means the model works through a problem in steps before it answers."],
-  ["Human feedback", "Picture a taste-test panel. People rank two answers, and the kitchen learns which one people prefer.", "It's a big reason assistants are polite and to the point instead of rambling or rude. Thousands of ranked answers shaped that tone.", "Human feedback trains a model toward the answers people actually like."],
-  ["Bias & guardrails", "A mirror with a safety rail. The model reflects what it learned, flaws included, and guardrails are the rails that keep it from going somewhere harmful.", "Testing a hiring tool to see whether it treats similar candidates differently. Or a bank assistant that refuses to share another customer's details.", "Models inherit bias from their data, so we test for it and add limits around what they can do."],
-  ["Human in the loop", "A pilot with autopilot. The machine flies most of the trip, and the human handles takeoff, landing, and anything strange.", "AI drafts the reply, and you press send. AI flags the odd invoice, and an accountant decides.", "The safest way to use AI is to let it do the work and keep a person on the decisions that matter."]
+/* fields: name, tagline, plain English, analogy, [3 under-the-hood], [3 uses], [cheat sheet], [myth, reality], try-it prompt, one-liner */
+var D = [
+{ n: "Prompt", tag: "How you tell an AI what you want", plain: "A prompt is whatever you type to an AI: a question, an instruction, a pasted document, or all three. The model reads it and writes the most useful reply it can. It can't see your goals, your inbox, or your boss unless you put them in the prompt.",
+  ana: "Ordering at a restaurant. Say “a burger” and you get a burger. Say “medium-rare, no onions, extra pickles” and you get the one you actually wanted.",
+  hood: [["The model only has your words", "Everything it knows about your situation comes from what's in the chat. If you don't say who the email is for, it guesses."], ["Specifics narrow the answer", "A vague ask leaves thousands of possible replies. Details like length, audience and tone rule most of them out."], ["Format is part of the ask", "If you want a table, three bullets or a script, say so. The model will happily match whatever shape you describe."]],
+  uses: [["Email summaries", "Paste a long thread and ask for the decision and the deadline."], ["Meal planning", "Tell it what's in the fridge and how many minutes you have."], ["Cover letters", "Give it the job post and three true things about you."]],
+  cheat: [["Role", "Who the AI should act as: “a friendly career coach.”"], ["Goal", "What you want out of it, in one sentence."], ["Format", "Bullets, table, 100 words, a script."], ["Context", "Anything it can't guess: audience, deadline, what you've tried."]],
+  mix: ["You need secret magic words to get good results.", "Plain, specific sentences beat tricks. Tell it what you'd tell a smart coworker."],
+  tryit: "Summarize the text below in three bullets for my boss. Put any deadline first. Keep it under 60 words.\n\nText: [paste your email thread here]",
+  one: "A prompt is an instruction, and clearer instructions get better answers." },
+
+{ n: "Tokens", tag: "The small pieces of text an AI reads and writes", plain: "AI doesn't read whole words the way you do. It chops text into small pieces called tokens, which can be a word, part of a word, or a bit of punctuation. Everything the model reads, writes, remembers and charges you for is counted in tokens.",
+  ana: "Lego bricks. Common words like “cat” are one brick. A long or unusual word gets snapped together from several smaller bricks.",
+  hood: [["Text gets split first", "Before the model sees your message, a tokenizer cuts it into pieces from a fixed list of about 100,000 common chunks."], ["Each token becomes a number", "The model never sees letters. It sees a list of numbers, one per token, and does all its math on those."], ["Output is made one token at a time", "The model picks the next token, adds it to the text, then picks another. A reply is thousands of tiny choices in a row."]],
+  uses: [["Pricing", "AI services charge per token in and per token out, so long prompts cost more."], ["Limits", "Message size caps are set in tokens, not pages or words."], ["Odd mistakes", "Counting the letters in a word is hard for a model that never sees letters."]],
+  cheat: [["1 token", "Roughly ¾ of an English word, or about 4 characters."], ["100 tokens", "About 75 words, a short paragraph."], ["1,000 tokens", "About 750 words, two thirds of a page."], ["Input vs output", "You pay for both. Output is usually the pricier side."]],
+  mix: ["AI reads words the way people do.", "It reads token chunks. That's why it can misspell a word it clearly knows."],
+  tryit: "Explain what a token is to a ten-year-old, then split this sentence into the pieces you think an AI would see: “Unbelievably, the snowman melted.”",
+  one: "A token is the small chunk of text an AI reads and writes, and everything is measured in them." },
+
+{ n: "Models", tag: "The trained brain behind the chat box", plain: "A model is the trained system that turns your prompt into an answer. Claude, GPT and Gemini are models, and each company releases several sizes. The chat app is just the window. The model is the thing doing the thinking.",
+  ana: "A chef who has cooked a million meals. The model is the trained chef, not the recipe book. All that practice is baked into how they cook.",
+  hood: [["It's a giant file of numbers", "A trained model is a huge set of learned numbers. Nothing is stored like a database of facts. It's patterns, compressed."], ["Companies release families", "A small, fast model handles quick jobs cheaply. A bigger one is slower and better at hard problems."], ["Models have a cutoff", "A model only knows what existed in its training material. Anything newer has to be handed to it in the prompt or looked up."]],
+  uses: [["Quick tasks", "Fast, cheap models for sorting, labelling and short rewrites."], ["Hard problems", "Larger models for long documents, code, and tricky reasoning."], ["Picking the right one", "Match the chef to the meal instead of using the biggest every time."]],
+  cheat: [["Small model", "Fast and cheap. Great for simple, repeated jobs."], ["Large model", "Slower and costlier. Better at hard, open-ended work."], ["Version", "Newer versions are usually stronger. Check the name, not just the brand."], ["Cutoff", "The date its learning stopped."]],
+  mix: ["The biggest model is always the best choice.", "A smaller model is often faster, cheaper and plenty good. Save the big one for hard stuff."],
+  tryit: "I have three jobs: renaming 500 files, planning a two-week project, and writing a short thank-you note. For each, tell me whether a small fast AI model or a large one is the better fit, and why.",
+  one: "A model is the trained AI system that turns your question into an answer." },
+
+{ n: "Training data", tag: "What the AI learned from", plain: "Training data is the huge pile of text, code and images a model studies before it ever talks to you. It learns patterns from that material, so what went in shapes what comes out. Gaps and slants in the data show up as gaps and slants in the answers.",
+  ana: "Everything a child hears before they speak a sentence. A kid raised around three languages talks differently from a kid raised around one.",
+  hood: [["It reads at enormous scale", "Models train on trillions of words from books, websites, code and more, far more than any person could read."], ["It predicts, then gets corrected", "The model guesses the next word, checks the real one, and adjusts its dials a tiny bit. That happens billions of times."], ["Quality beats quantity", "Clean, varied, well-labelled data teaches better than a bigger heap of junk."]],
+  uses: [["Specialist skills", "A model trained on lots of medical text is better with medical questions."], ["Spotting blind spots", "If a topic was rare in the data, expect weaker answers."], ["Privacy questions", "What a company trains on is a real reason to read its data policy."]],
+  cheat: [["Pre-training", "The big first round of learning from general text."], ["Cutoff date", "The point where new material stopped going in."], ["Synthetic data", "Examples written by AI to train other AI."], ["Licensing", "Whether the company had the right to use the material."]],
+  mix: ["The AI looks things up in its training data like a library.", "It learned patterns from it. It doesn't keep the documents or find them by name."],
+  tryit: "What kinds of questions might an AI answer poorly because the topic was rare in its training data? Give me five examples and explain why for each.",
+  one: "An AI can only be as good, and as fair, as the material it learned from." },
+
+{ n: "Context window", tag: "How much an AI can hold in mind at once", plain: "The context window is the amount of text a model can look at in one go: your prompt, the chat so far, any documents you pasted, and its own reply. It's measured in tokens. Past the limit, older material gets dropped or ignored.",
+  ana: "A suitcase. You can pack a lot, but only so much. Squeeze in more and something has to stay behind, usually whatever you packed first.",
+  hood: [["The model has no memory between chats", "Each time you send a message, the whole conversation is sent again. The window is the only thing it can see."], ["Bigger windows cost more", "Reading more text takes more computing, so long documents are slower and pricier."], ["Middle details can get fuzzy", "Even inside the limit, models pay closest attention to the start and the end of long text."]],
+  uses: [["Long documents", "Paste a 100-page report, if it fits, and ask questions about it."], ["Long chats", "Why a chat seems to forget your first instructions after a long back-and-forth."], ["Starting fresh", "A new chat with a short summary often works better than a bloated old one."]],
+  cheat: [["Window size", "How many tokens fit in total, input and output."], ["200K tokens", "Roughly a 300-page book in many modern models."], ["Overflow", "When you go past the limit, the oldest content is cut."], ["Summary trick", "Paste a short recap of key facts into a new chat."]],
+  mix: ["The AI remembers everything we've ever talked about.", "It only sees what's in the window right now, plus any saved memory feature you turned on."],
+  tryit: "Here's a long chat summary. Rewrite it as a 150-word brief I can paste at the start of a fresh chat so you have everything you need: [paste the key points here]",
+  one: "The context window is how much text an AI can keep in view at one time." },
+
+{ n: "Neural network", tag: "The pattern-spotting machinery inside every model", plain: "A neural network is a stack of layers, each made of lots of tiny math units. Information goes in one end, gets nudged by each layer, and comes out the other end as a prediction. Nobody wrote rules for it. It learned its settings from examples.",
+  ana: "A huge wall of dimmer switches. Each one turns a signal up or down a little and passes it on. Billions of them together can recognize a cat or finish your sentence.",
+  hood: [["Layers pass signals forward", "Early layers pick up simple things like edges or short word patterns. Later layers combine them into bigger ideas."], ["Weights decide what matters", "Each connection has a number that says how strongly to pass a signal along. Learning is changing those numbers."], ["Training adjusts the dials", "When the network is wrong, a method called backpropagation nudges every dial slightly toward being less wrong."]],
+  uses: [["Face unlock", "Your phone recognizing you from a slightly different angle."], ["Spam filters", "Telling junk from real mail without a fixed list of rules."], ["Autocomplete", "Predicting the next word as you type an email."]],
+  cheat: [["Layer", "One stage of processing in the stack."], ["Weight", "A dial that sets how much a signal counts."], ["Deep learning", "Neural networks with many layers."], ["Backpropagation", "The method that nudges the dials after each mistake."]],
+  mix: ["Neural networks work like a human brain.", "They're loosely inspired by one, but they're math, not biology."],
+  tryit: "Explain how a neural network learns to tell cats from dogs using only the dimmer-switch idea. No math, and end with one thing it would still get wrong.",
+  one: "A neural network is layers of simple adjustable switches that together learn patterns." },
+
+{ n: "Parameters", tag: "The dials a model learned", plain: "Parameters are the numbers inside a model that training adjusts. They store everything the model has learned about language and the world. When you hear that a model has 70 billion parameters, that's how many dials it has.",
+  ana: "The settings on a giant mixing board. Training is a long session of nudging billions of sliders until the music sounds right.",
+  hood: [["Every dial starts random", "At the beginning the model's output is gibberish. Its numbers are just noise."], ["Training turns them gradually", "Each round of examples moves the dials a tiny bit in the useful direction."], ["Size is a trade-off", "More parameters usually means more skill, but also more cost, memory and slower replies."]],
+  uses: [["Reading model names", "“7B” or “70B” means billions of parameters."], ["Running locally", "Small models can run on a laptop or phone. Huge ones need data centers."], ["Cost planning", "Bigger models cost more per answer, so pick the smallest that does the job."]],
+  cheat: [["7B", "Seven billion parameters. Runs on a good laptop."], ["70B", "Seventy billion. Needs serious hardware."], ["Weights", "Another word for the learned parameters."], ["Open weights", "Models whose parameters are published for anyone to run."]],
+  mix: ["More parameters always means smarter.", "Better data and training matter too. A well-trained small model can beat a sloppy huge one."],
+  tryit: "Compare a 7-billion-parameter model and a 70-billion-parameter model for these jobs: summarizing meeting notes, writing legal contracts, answering trivia. Which would you pick for each?",
+  one: "Parameters are the learned dials inside a model, and more of them usually means more power and more cost." },
+
+{ n: "Embeddings", tag: "How AI turns meaning into numbers", plain: "An embedding turns a word, sentence or image into a long list of numbers that captures its meaning. Things that mean similar stuff end up with similar numbers. That lets a computer measure how close two ideas are.",
+  ana: "A map where meaning is location. “Dog” and “puppy” live on the same street. “Invoice” is across town. Nearby points mean similar things.",
+  hood: [["A model reads the text", "A special model converts each piece of text into a list of hundreds or thousands of numbers."], ["Similar meaning, similar numbers", "“Car” and “automobile” land close together even though they share no letters."], ["Closeness gets measured", "To compare two ideas, the computer checks how near their number lists are, a quick calculation."]],
+  uses: [["Recommendations", "Songs that sit near the ones you already love."], ["Photo groups", "Beach pictures clustering together without anyone tagging them."], ["Duplicate spotting", "Finding support tickets that say the same thing in different words."]],
+  cheat: [["Vector", "The list of numbers that represents one thing."], ["Dimension", "How long that list is, often 768 or more."], ["Similarity", "How close two vectors are on the map."], ["Vector database", "A store built to find nearby points fast."]],
+  mix: ["Embeddings are like keywords the AI picked out.", "They're coordinates, not words. Nothing in them is readable by a person."],
+  tryit: "Give me ten words and sort them into three clusters by meaning, as if you were placing them on a map. Then name each cluster and tell me which two clusters sit closest together: harbor, invoice, puppy, ledger, tide, kitten, receipt, anchor, hamster, budget.",
+  one: "Embeddings turn words and ideas into coordinates so a computer can tell which things mean similar stuff." },
+
+{ n: "Semantic search", tag: "Searching by meaning, not matching words", plain: "Semantic search finds results that mean what you asked, even when the words are different. Instead of matching letters, it compares embeddings. So “send my money back” can find your refund policy.",
+  ana: "A librarian who understands what you mean. Ask for “books about feeling stuck at work” and she hands you career-change memoirs, though none have those words in the title.",
+  hood: [["Everything gets an embedding", "Each document, or each chunk of a document, is turned into numbers ahead of time and stored."], ["Your question gets one too", "When you search, your words are turned into numbers the same way."], ["The closest matches win", "The system ranks stored items by how near they are to your question and returns the top few."]],
+  uses: [["Help centers", "Finding the right article when customers don't know the official term."], ["Company wikis", "Searching old documents by idea, not exact title."], ["Shopping", "“Warm jacket for rainy hikes” finding the right product listing."]],
+  cheat: [["Keyword search", "Matches exact words. Fast, literal."], ["Semantic search", "Matches meaning. Handles synonyms and rephrasing."], ["Hybrid", "Uses both, the common setup in real products."], ["Top-k", "How many best matches to return."]],
+  mix: ["Semantic search always beats keyword search.", "Exact codes, names and numbers are still better found by keywords. Many tools combine both."],
+  tryit: "I'm building a help center. Give me 8 ways a customer might ask “how do I get a refund?” without using the word refund, and tell me why keyword search would miss them.",
+  one: "Semantic search finds results by meaning instead of exact keywords." },
+
+{ n: "Attention", tag: "How a model decides which words matter", plain: "Attention is the trick that lets a model weigh every word in your text against every other word to work out what depends on what. It's why a model can tell what “it” refers to in a long sentence. It's the core idea inside the transformer, the design behind modern AI.",
+  ana: "Reading with a highlighter. In “The trophy didn't fit in the suitcase because it was too big,” you glance back and highlight “trophy.” Attention does that glance for every word.",
+  hood: [["Every word looks at the others", "For each token, the model scores how relevant every other token is."], ["Scores become weights", "High scores mean “pay close attention.” Low ones fade into the background."], ["Many views run at once", "Different attention heads track different things at the same time: grammar, topic, who's who."]],
+  uses: [["Translation", "Getting pronouns and word order right across languages."], ["Summaries", "Keeping the key sentence and dropping the filler."], ["Code", "Linking a variable used on line 90 to where it was defined on line 4."]],
+  cheat: [["Self-attention", "Words in the same text attending to each other."], ["Attention head", "One of many parallel “highlighters.”"], ["Transformer", "The architecture built around attention."], ["“Attention is all you need”", "The 2017 paper that introduced it."]],
+  mix: ["AI reads text in order, one word after another, like you do.", "Attention lets it look at the whole text at once and jump to what matters."],
+  tryit: "In this sentence, explain what each “it” refers to and how you figured it out: “The dog chased the cat because it was fast, but it climbed a tree because it was scared.”",
+  one: "Attention lets a model decide which earlier words matter most for the word it's writing now." },
+
+{ n: "Inference", tag: "What happens when you press enter", plain: "Inference is the model actually answering. Training is the long learning phase that happens once. Inference is every reply after that, run again each time anyone sends a message. It's where the speed and the bill come from.",
+  ana: "Training is studying for the exam. Inference is sitting the exam. The learning is over. Now the model is just answering the questions in front of it.",
+  hood: [["Your prompt goes in", "The text becomes tokens, then numbers, and flows through the network's layers."], ["One token comes out", "The model produces the single most fitting next token, adds it to the text, and goes around again."], ["Streaming is real", "The words appearing one by one in the chat is the actual process, not a visual effect."]],
+  uses: [["Speed", "Smaller models answer faster because each step is less work."], ["Cost", "Providers charge for the compute used at inference time."], ["Reasoning models", "Some models spend more tokens thinking first, which trades speed for better answers."]],
+  cheat: [["Training", "Learning. Done once, very expensive."], ["Inference", "Answering. Done millions of times."], ["Latency", "How long until the first words show up."], ["Throughput", "How many answers a system can give per second."]],
+  mix: ["The AI learns from my chat as we go.", "Not by default. Inference doesn't change the model's dials. Chat history is just text it re-reads."],
+  tryit: "Walk me through exactly what happens, step by step, between me pressing enter and the first word of your reply appearing on my screen. Use plain language and no more than six steps.",
+  one: "Inference is the model actually answering, as opposed to learning." },
+
+{ n: "Temperature", tag: "The creativity dial", plain: "Temperature is a setting that controls how adventurous a model is when it picks each next token. Low temperature means it nearly always takes the most likely choice. High temperature lets it take more surprising ones.",
+  ana: "A creativity dial on a radio. Turn it cold and you get the same safe song every time. Turn it hot and you get surprises, some great and some off-key.",
+  hood: [["The model ranks its options", "For each next token, it gives every possible choice a probability."], ["Temperature reshapes that list", "Low values make the top choice dominate. High values flatten the odds so others get a real shot."], ["Zero isn't a guarantee", "Even at zero, tiny differences in how computers add numbers can occasionally change an answer."]],
+  uses: [["Data extraction", "Low temperature for pulling invoice numbers, where you want the same result every time."], ["Brainstorming", "High temperature for 20 wild slogans."], ["Writing", "A middle setting for drafts that sound human without going off the rails."]],
+  cheat: [["0", "Most predictable and repeatable."], ["0.5", "Balanced. Good default for most writing."], ["1 and up", "More varied, more risk of nonsense."], ["Top-p", "A related setting that trims unlikely choices."]],
+  mix: ["Higher temperature makes the AI smarter or more creative.", "It makes it more random. Creative sometimes, wrong sometimes."],
+  tryit: "Give me five slogans for a dog-walking business, first the safest possible ones, then five much weirder ones. Tell me what you changed between the two sets.",
+  one: "Temperature controls how predictable or surprising an AI's answers are." },
+
+{ n: "Hallucination", tag: "When AI sounds sure and is wrong", plain: "A hallucination is an answer that sounds fluent and confident but is made up or false. Models are built to produce likely-sounding text, not to check facts. When they don't know, they can still fill in something plausible.",
+  ana: "The confident friend at a party who never says “I don't know.” They tell you what sounds right, whether or not they've checked.",
+  hood: [["It predicts, it doesn't verify", "The model writes the most likely next words. Truth isn't part of that calculation unless the source is in front of it."], ["Gaps get filled", "When a question lands on a topic the model barely saw, it blends similar patterns into something that looks correct."], ["Sources reduce the risk", "Giving the model the real document, or letting it search, cuts down invention a lot."]],
+  uses: [["Fake citations", "Invented book titles or legal cases that look real."], ["Spot checks", "Always verify names, numbers and quotes for anything that matters."], ["Safer asking", "“Say you're not sure if you don't know” helps more than you'd expect."]],
+  cheat: [["Grounding", "Tying answers to a real source you supplied."], ["Citations", "Ask for them, then click through and check."], ["Confidence ≠ accuracy", "A smooth tone says nothing about being right."], ["Cross-check", "Ask twice, or in a second tool, for anything important."]],
+  mix: ["If it sounds sure, it must be correct.", "Tone and truth are unrelated. Verify the facts that matter."],
+  tryit: "Answer this using only the text I paste below. If the answer isn't in the text, say “I can't find that in the text” instead of guessing.\n\nText: [paste your document]\n\nQuestion: [your question]",
+  one: "A hallucination is a fluent, confident answer that happens to be wrong." },
+
+{ n: "Prompt engineering", tag: "Briefing an AI like a smart new hire", plain: "Prompt engineering is the habit of writing instructions so a model gets what it needs to do the job well. It's less about tricks and more about clear briefing: who the AI is, what you want, what good looks like, and an example to follow.",
+  ana: "Briefing a new intern on day one. You tell them the goal, who it's for, how long it should be, and you show them one finished example so they see what good looks like.",
+  hood: [["Give a role and a goal", "“You're an editor. Tighten this to 100 words” beats “fix this.”"], ["Show an example or two", "A sample of the output you want teaches faster than a paragraph of description."], ["Say what to avoid", "Name the things that would ruin it: jargon, hype, long intros."]],
+  uses: [["Weekly reports", "A saved template with role, format and tone, filled in each week."], ["Labelling tickets", "Show three labelled examples, then let it label the rest."], ["Consistent tone", "Paste a paragraph you wrote and say “match this voice.”"]],
+  cheat: [["Zero-shot", "Just ask. No examples."], ["Few-shot", "Ask with two or three examples included."], ["Step by step", "Ask it to think through the problem before answering."], ["Iterate", "Treat the first reply as a draft and say what to change."]],
+  mix: ["Prompt engineering is a technical skill for engineers.", "It's mostly clear writing. Anyone who can brief a coworker can do it."],
+  tryit: "You're a senior editor. Rewrite the paragraph below for a busy customer. Keep it under 80 words, no jargon, friendly tone. Here's an example of the tone I like: “Quick heads up: your plan renews Friday. Nothing to do unless you'd like to change it.”\n\nParagraph: [paste here]",
+  one: "Prompt engineering is writing instructions the way you'd brief a smart newcomer who knows nothing about your situation." },
+
+{ n: "Fine-tuning", tag: "Extra training that makes a specialist", plain: "Fine-tuning takes an already trained model and trains it a bit more on a smaller, focused set of examples. The result keeps its general skills but gets better at one style or job. It changes the model itself, not just the prompt.",
+  ana: "The same chef, but now a month at pastry school. They already knew how to cook, and now the new skills sharpen one specialty.",
+  hood: [["Start from a finished model", "You don't build from scratch. The general learning is already done."], ["Train on your examples", "You provide hundreds or thousands of good input-and-answer pairs from your own work."], ["Dials shift slightly", "The parameters move a little toward your style, tone or format."]],
+  uses: [["Brand voice", "A bank training a model on its past replies so it sounds like the bank."], ["Strict formats", "Always returning data in the exact layout a system needs."], ["Narrow tasks", "Classifying thousands of support emails into your own categories."]],
+  cheat: [["Prompting", "Cheapest. Try this first."], ["RAG", "Add knowledge by looking things up. Better for facts that change."], ["Fine-tuning", "Change behavior or style for the long run."], ["Training examples", "Quality matters far more than quantity."]],
+  mix: ["Fine-tuning is how you teach the AI new facts.", "It's better for style and format. For facts, supply documents or use retrieval."],
+  tryit: "I run a small bakery. For each of these, tell me whether I need better prompting, retrieval of my documents, or fine-tuning, and why: matching our friendly voice, answering questions about this week's menu, always formatting orders in a fixed layout.",
+  one: "Fine-tuning is extra training that turns a general model into a specialist." },
+
+{ n: "RAG", tag: "How AI looks things up before it answers", plain: "RAG stands for retrieval-augmented generation. Before answering, the system searches a trusted collection of documents, pulls the most relevant passages into the prompt, and the model writes a reply grounded in those passages instead of guessing.",
+  ana: "An open-book exam. The student doesn't have to remember the textbook. They flip to the right page, read it, and then write the answer.",
+  hood: [["Documents get chopped and stored", "Your files are split into small chunks and turned into embeddings, so they can be searched by meaning."], ["The best chunks are retrieved", "When you ask a question, the system finds the few chunks closest to it using semantic search."], ["The model answers from them", "Those chunks are placed into the prompt with your question, and the model writes a reply based on that text."]],
+  uses: [["HR and IT help", "A chatbot that answers from your real employee handbook."], ["Customer support", "Replies based on the current policy page, not last year's memory."], ["Research", "Asking questions across a folder of reports and getting the passage it came from."]],
+  cheat: [["Chunk", "A small slice of a document, a paragraph or two."], ["Retriever", "The part that finds the right chunks."], ["Grounded answer", "A reply based on the retrieved text."], ["Citation", "A pointer back to the source passage."]],
+  mix: ["RAG makes hallucinations impossible.", "It lowers them a lot, but the model can still misread a passage. Check the cited source."],
+  tryit: "Here are three paragraphs from our handbook. Answer my question using only those paragraphs, and quote the sentence you used.\n\nParagraphs: [paste]\n\nQuestion: Where do I go for IT help?",
+  one: "RAG means the AI looks things up in your material before it answers." },
+
+{ n: "Tool calling", tag: "How AI uses outside helpers", plain: "Tool calling lets a model ask for help from something outside itself: a calculator, a search engine, your calendar, a database. The model decides when it needs one, asks for it in a set format, a program runs it, and the result comes back to the model.",
+  ana: "Giving the chef a thermometer and a phone. They no longer guess the oven temperature or try to remember the supplier's number. They check.",
+  hood: [["You list the tools available", "The system tells the model what tools exist, what each does and what inputs it needs."], ["The model asks for one", "Instead of a normal reply, it outputs a request like “search for flights on Friday to Denver.”"], ["Your software runs it", "The model doesn't run anything itself. A program does it and sends the result back for the model to use."]],
+  uses: [["Exact math", "Handing arithmetic to a calculator instead of guessing."], ["Fresh facts", "Searching the web for today's weather or news."], ["Doing things", "Creating a calendar event or filing a ticket."]],
+  cheat: [["Tool", "Any function the model can ask to be run."], ["Function call", "The structured request the model makes."], ["Result", "What the tool sends back."], ["Permission", "Good systems ask before doing anything that can't be undone."]],
+  mix: ["The AI goes out and does things on its own.", "It only asks. Your software decides whether to run the tool, and what it's allowed to touch."],
+  tryit: "Pretend you have a calculator, a web search, and my calendar. For the question “Do I have time for a 45-minute lunch with Sam on Thursday, and how many minutes is that in seconds?”, tell me which tool you'd call, in what order, and why.",
+  one: "Tool calling lets an AI use outside helpers for the things it can't do well alone." },
+
+{ n: "Agents", tag: "AI that works toward a goal, step by step", plain: "An agent is an AI set up to pursue a goal across many steps. It plans, uses tools, looks at what happened, and decides what to do next, looping until it's done or stuck. A normal chat gives one reply. An agent does a piece of work.",
+  ana: "A chatbot answers a question. An agent runs an errand. It makes a plan, tries a step, checks the result, and adjusts if the shop is closed.",
+  hood: [["It breaks the goal into steps", "The model writes a plan, or works one step at a time, deciding what to try first."], ["It acts, then looks", "Each step uses a tool. The result goes back into the model so it can judge whether it worked."], ["It loops until done", "The cycle of plan, act and check repeats, with limits so it can't run forever."]],
+  uses: [["Travel", "“Find the cheapest Friday flight to Denver and add it to my calendar.”"], ["Coding", "Reading a codebase, making a change, running the tests, and fixing what broke."], ["Research", "Searching, reading several sources, and writing up what it found."]],
+  cheat: [["Loop", "Plan, act, observe, repeat."], ["Guardrails", "Rules about what it may and may not do."], ["Human check", "Approval steps for anything risky or irreversible."], ["Failure mode", "Small mistakes can pile up over many steps."]],
+  mix: ["Agents are fully autonomous, so humans aren't needed.", "The best ones work with checkpoints where a person reviews the important decisions."],
+  tryit: "Act as a trip-planning agent. I want a weekend in Chicago in March under $600. Show me your plan as numbered steps, say which tool you'd use at each step, and tell me where you'd stop and ask me before booking anything.",
+  one: "An agent is an AI that works toward a goal over many steps instead of replying once." },
+
+{ n: "MCP", tag: "A shared plug for connecting AI to your tools", plain: "MCP, the Model Context Protocol, is an open standard for connecting AI assistants to tools and data. Instead of every app building a custom link for every assistant, a tool speaks MCP once and works with any assistant that does too.",
+  ana: "USB-C. One plug shape, and any device connects to any charger. MCP is that plug for AI and the tools you already use.",
+  hood: [["A server wraps the tool", "Someone builds a small program that offers a tool or dataset, like your calendar or a folder of files, in the MCP format."], ["The assistant connects as a client", "Your AI app discovers what that server can do: which tools, which data, which actions."], ["The model uses them in conversation", "When needed, the assistant calls a tool through MCP and reads the result, like normal tool calling but standardized."]],
+  uses: [["Calendar and email", "Ask your assistant what's on Thursday and draft a reply."], ["Files and notes", "Search your docs and notes without copying anything over."], ["Team tools", "Create tickets, post updates, or check a dashboard from the chat."]],
+  cheat: [["Server", "The program that offers tools or data."], ["Client", "The AI app that connects to servers."], ["Tools / resources", "Actions it can take and information it can read."], ["Permissions", "You approve what gets connected and what it may do."]],
+  mix: ["MCP is a new kind of AI model.", "It's a connection standard. It doesn't think. It lets the thinking part reach your stuff."],
+  tryit: "Explain MCP to me like I'm setting up my first connection. Which three things in a normal work week would I connect first, what could go wrong, and what permissions should I be careful about?",
+  one: "MCP is a shared standard that lets AI assistants plug into the tools and data you already use." },
+
+{ n: "Multimodal", tag: "AI that can read, look and listen", plain: "A multimodal model can work with more than one kind of input, such as text, images, audio and sometimes video. You can show it a photo, a chart or a screenshot and ask a question about it, instead of describing what you see.",
+  ana: "A person who can read, look at pictures, and listen, instead of someone who can only read. The same brain takes in all of it and answers in words.",
+  hood: [["Everything becomes numbers", "Images and sound are converted into the same kind of number lists that text becomes."], ["One model reads them together", "Because they share a space, the model can connect what's in the picture to the words in your question."], ["Output is usually text", "Most multimodal models describe, explain or answer. Some can also create images or speech."]],
+  uses: [["Fridge photo", "Snap your shelves and ask what's for dinner."], ["Charts", "Upload a graph and ask what changed in March."], ["Screenshots", "Show an error message instead of retyping it."]],
+  cheat: [["Text-only", "Reads and writes words."], ["Vision", "Understands images and screenshots."], ["Audio", "Listens to or produces speech."], ["Limits", "Fine print, messy handwriting and tiny details can still trip it."]],
+  mix: ["If it can see my image, it understands it perfectly.", "It can misread small text and details. Double-check numbers it reads from images."],
+  tryit: "I'm going to upload a photo of my fridge. List what you can identify, tell me what you're unsure about, and suggest three dinners I can make with only those items.",
+  one: "A multimodal model understands more than text: images, audio, and sometimes video." },
+
+{ n: "Reasoning", tag: "Thinking through the steps before answering", plain: "Reasoning means the model works through a problem in steps, often writing out its thinking, before giving a final answer. On multi-step problems like math, planning and debugging, that extra thinking usually gives better results than answering right away.",
+  ana: "The “show your work” rule from math class. Working through the steps catches mistakes that blurting out the answer would miss.",
+  hood: [["Thinking happens in tokens", "The model writes intermediate steps. Each step becomes context that helps with the next."], ["More thinking, more cost", "Longer reasoning uses more tokens and time, so it's slower and pricier."], ["It can check itself", "A model that reasons can notice a contradiction and try a different route."]],
+  uses: [["Debugging", "Tracing why a spreadsheet formula or piece of code fails."], ["Planning", "Working out a project timeline with dependencies."], ["Hard math", "Word problems where one wrong step ruins the answer."]],
+  cheat: [["Chain of thought", "Writing out steps one after another."], ["Reasoning model", "One built or set up to think before answering."], ["Thinking budget", "How much it's allowed to think."], ["When to skip", "Simple lookups and rewrites don't need it."]],
+  mix: ["The reasoning it shows is exactly how it got the answer.", "It's a useful view, but not a perfect window into the model. Check the result."],
+  tryit: "Think through this step by step before answering, then give me the final answer on its own line: I have a 9-person team, each member needs 2.5 hours of review time per week, and I can spare 18 hours. How many people can I fully support, and what's left over?",
+  one: "Reasoning means the model works through a problem in steps before it answers." },
+
+{ n: "Human feedback", tag: "How people shape what AI sounds like", plain: "After a model learns from text, people help tune how it behaves. They compare pairs of answers and say which is better. The model is then trained to produce answers more like the ones people preferred. This is often called RLHF, reinforcement learning from human feedback.",
+  ana: "A taste-test panel. The kitchen makes two sauces, people point to the one they like better, and over thousands of rounds the recipe shifts toward what people enjoy.",
+  hood: [["The model writes several answers", "For one prompt, it produces a few different replies."], ["People rank them", "Reviewers say which reply is more helpful, honest and safe, and those rankings are collected."], ["The model is nudged toward the winners", "Training adjusts the dials so answers like the preferred ones become more likely."]],
+  uses: [["Helpful tone", "Why assistants answer the question instead of rambling."], ["Safer replies", "Declining clearly harmful requests."], ["Thumbs up and down", "Your ratings can feed into future improvements."]],
+  cheat: [["RLHF", "Reinforcement learning from human feedback."], ["Preference pair", "Two answers with one marked better."], ["Reward model", "A scorer trained to predict what people prefer."], ["Side effect", "It can make models overly agreeable."]],
+  mix: ["Every chat I have is training the AI right now.", "Usually not. Check the product's privacy settings for whether your chats are used."],
+  tryit: "Write two different answers to “How do I tell my boss I'm overloaded?” One short and blunt, one warm and detailed. Then tell me which one most people would rate as better and why.",
+  one: "Human feedback trains a model toward the answers people actually like." },
+
+{ n: "Bias & guardrails", tag: "Where AI goes wrong and what keeps it in bounds", plain: "Models learn from human writing, so they can pick up human slants and stereotypes. Guardrails are the limits added around a model: rules, filters and checks that keep it from saying or doing harmful things. Neither is perfect, so both need testing.",
+  ana: "A mirror with a safety rail. The model reflects what it learned, flaws included, and the rail keeps it from going somewhere harmful.",
+  hood: [["Bias comes in through the data", "If the material over-represents some groups or views, the patterns carry into answers."], ["Guardrails work in layers", "Instructions to the model, filters on inputs and outputs, and limits on which tools it can use."], ["Testing finds the gaps", "Teams try tricky or loaded prompts on purpose to see what slips through, then fix it."]],
+  uses: [["Hiring tools", "Checking whether similar candidates are treated differently."], ["Bank assistants", "Refusing to share another customer's details."], ["Kids' apps", "Extra filters tuned for younger users."]],
+  cheat: [["Bias audit", "Testing outputs across different groups."], ["Content filter", "Blocks certain topics or phrases."], ["Red teaming", "Deliberately trying to break the system."], ["Limits", "Guardrails reduce risk. They don't remove it."]],
+  mix: ["AI is neutral because it's just math.", "It learns from human-made material, so it can reflect human bias."],
+  tryit: "Write a job ad for a nurse, then review your own draft for wording that could discourage some groups from applying. Show me the changes you made and why.",
+  one: "Models inherit bias from their data, so we test for it and add limits around what they can do." },
+
+{ n: "Human in the loop", tag: "Keeping a person on the decisions that matter", plain: "Human in the loop means designing AI work so a person reviews or approves the important steps. The AI does the heavy lifting, drafting, sorting and suggesting, and you stay in charge of the final call, especially when mistakes are costly.",
+  ana: "A pilot with autopilot. The machine flies most of the trip. The human handles takeoff, landing, and anything strange.",
+  hood: [["AI does the first pass", "It drafts the reply, flags the odd invoice, or sorts the pile."], ["A checkpoint stops the flow", "Before anything is sent, paid or published, a person looks at it."], ["The person's choices improve the system", "Corrections and approvals show where the AI is reliable and where it needs tighter rules."]],
+  uses: [["Email drafts", "AI writes it. You read it, edit it and press send."], ["Finance", "AI flags unusual invoices. An accountant decides."], ["Healthcare notes", "AI drafts a summary. A clinician signs off."]],
+  cheat: [["Draft-only", "AI prepares but never sends on its own."], ["Approval step", "A required human click before action."], ["Spot check", "Reviewing a sample when volume is high."], ["Escalation", "Handing the weird cases to a person."]],
+  mix: ["Having a human check defeats the point of using AI.", "Reviewing is far faster than starting from blank, and it's what makes the output safe to use."],
+  tryit: "I want AI to handle my inbox. Design a simple workflow where it drafts replies and sorts messages, but I approve anything that goes out. List the steps and name two kinds of email it should never send without me.",
+  one: "The safest way to use AI is to let it do the work and keep a person on the decisions that matter." }
 ];
+
 /* scrambled layout, like the numbers on a felt advent tree */
 var ORDER = [7,19,3,12, 22,1,15,9, 4,17,24,10, 13,6,20,2, 18,11,5,23, 8,21,14,16];
 var KINDS = ["arch", "flat", "awning", "shutter"];
@@ -260,6 +495,7 @@ var dlg = document.getElementById("dlg");
 var cur = 0;
 var now = new Date();
 var todayNum = now.getMonth() === 11 && now.getDate() <= 24 ? now.getDate() : 0;
+function $(id) { return document.getElementById(id); }
 
 ORDER.forEach(function (n, p) {
   var b = document.createElement("button");
@@ -268,12 +504,12 @@ ORDER.forEach(function (n, p) {
   var kind = KINDS[(p + Math.floor(p / 4)) % 4];
   b.className = "win kind-" + kind + " c" + ((p * 3 + Math.floor(p / 4)) % 4) + (n === todayNum ? " today" : "");
   b.innerHTML = '<span class="glass"><span class="term"><span></span></span><span class="l"></span><span class="r"></span></span><span class="sill">' + n + "</span>";
-  b.querySelector(".term span").textContent = DAYS[n - 1][0];
+  b.querySelector(".term span").textContent = D[n - 1].n;
   b.addEventListener("click", function () { show(n); });
   wins.appendChild(b);
 });
 
-var lights = document.getElementById("lights");
+var lights = $("lights");
 var lc = ["#ff6b5f", "#ffd45f", "#6fdc9a", "#7fb4ff"];
 for (var i = 0; i < 14; i++) {
   var s = document.createElement("i");
@@ -289,34 +525,62 @@ function render() {
     var o = !!opened[n];
     if (o) c++;
     b.classList.toggle("open", o);
-    b.setAttribute("aria-label", "Window " + n + (o ? ", " + DAYS[n - 1][0] + ", opened" : ""));
+    b.setAttribute("aria-label", "Window " + n + (o ? ", " + D[n - 1].n + ", opened" : ""));
   });
-  document.getElementById("count").textContent = c + " of 24 opened";
-  document.getElementById("fill").style.width = (c / 24 * 100) + "%";
+  $("count").textContent = c + " of 24 opened";
+  $("fill").style.width = (c / 24 * 100) + "%";
   document.querySelector(".bar").setAttribute("aria-valuenow", c);
-  document.getElementById("finale").hidden = c < 24;
+  $("finale").hidden = c < 24;
+}
+
+function fill(el, items, make) {
+  el.textContent = "";
+  items.forEach(function (it) { el.appendChild(make(it)); });
+}
+function mk(tag, html, text) { var e = document.createElement(tag); if (html) e.innerHTML = html; return e; }
+function pair(tag, head, body, headTag) {
+  var e = document.createElement(tag);
+  var h = document.createElement(headTag || "b"); h.textContent = head;
+  e.appendChild(h);
+  e.appendChild(document.createTextNode(body));
+  return e;
 }
 
 function show(n) {
   cur = n;
-  var d = DAYS[n - 1];
+  var d = D[n - 1];
   opened[n] = 1; save(); render();
-  document.getElementById("daytag").textContent = "Window " + n + " of 24";
-  document.getElementById("t").textContent = d[0];
-  document.getElementById("analogy").textContent = d[1];
-  document.getElementById("real").textContent = d[2];
-  document.getElementById("one").textContent = d[3];
-  document.getElementById("prev").disabled = n === 1;
-  document.getElementById("next").disabled = n === 24;
+  $("daytag").textContent = "Window " + n + " of 24";
+  $("t").textContent = d.n;
+  $("tag").textContent = d.tag;
+  $("plain").textContent = d.plain;
+  $("ana").textContent = d.ana;
+  fill($("hood"), d.hood, function (h) { var li = document.createElement("li"); var w = document.createElement("div"); var s = document.createElement("strong"); s.textContent = h[0]; w.appendChild(s); w.appendChild(document.createTextNode(h[1])); li.appendChild(w); return li; });
+  fill($("uses"), d.uses, function (u) { return pair("li", u[0], u[1]); });
+  fill($("cheat"), d.cheat, function (c) { var w = document.createElement("div"); var t = document.createElement("dt"); t.textContent = c[0]; var dd = document.createElement("dd"); dd.textContent = c[1]; w.appendChild(t); w.appendChild(dd); return w; });
+  $("myth").textContent = d.mix[0];
+  $("truth").textContent = d.mix[1];
+  $("tryit").textContent = d.tryit;
+  $("copy").textContent = "Copy prompt";
+  $("one").textContent = d.one;
+  $("prev").disabled = n === 1;
+  $("next").disabled = n === 24;
   if (!dlg.open) dlg.showModal();
-  dlg.querySelector(".card").scrollTop = 0;
+  $("sheet").scrollTop = 0;
 }
 
-document.getElementById("prev").addEventListener("click", function () { if (cur > 1) show(cur - 1); });
-document.getElementById("next").addEventListener("click", function () { if (cur < 24) show(cur + 1); });
-document.getElementById("close").addEventListener("click", function () { dlg.close(); });
+$("prev").addEventListener("click", function () { if (cur > 1) show(cur - 1); });
+$("next").addEventListener("click", function () { if (cur < 24) show(cur + 1); });
+$("close").addEventListener("click", function () { dlg.close(); });
 dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-document.getElementById("reset").addEventListener("click", function () { opened = {}; save(); render(); });
+$("reset").addEventListener("click", function () { opened = {}; save(); render(); });
+$("copy").addEventListener("click", function () {
+  var btn = $("copy");
+  var txt = $("tryit").textContent;
+  function ok() { btn.textContent = "Copied"; }
+  function sel() { var r = document.createRange(); r.selectNodeContents($("tryit")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press copy"; }
+  try { navigator.clipboard.writeText(txt).then(ok, sel); } catch (e) { sel(); }
+});
 render();
 </script>
 
