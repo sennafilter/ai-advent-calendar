@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Advent Calendar</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: night sky, headline on the left, a snowy red-brick townhouse on the right. 24 windows with scrambled numbers (like a felt advent tree); each one swings open to a lit room and a lesson card. */
+:root {
+  --sky-top: #0f1633;
+  --sky-bot: #222c5c;
+  --ink: #f4efe4;
+  --muted: #aeb8d8;
+  --gold: #ffc861;
+  --glow: #ffd98a;
+  --brick: #a8412f;
+  --brick-dark: #8c3326;
+  --slate: #2a3150;
+  --snow: #f6f8ff;
+  --trim: #f1e6cd;
+  --night: #16203f;
+  --green: #2c5b45;
+  --red: #b3343b;
+  --mustard: #d9a63e;
+  --cream: #e9dfc6;
+  --card: #f7f1e4;
+  --card-ink: #1d2236;
+  --card-muted: #596079;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bot));
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 36px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* stars and snowfall */
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+body::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 30px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 120px 90px, #dfe6ff, transparent),
+    radial-gradient(2px 2px at 200px 20px, #fff, transparent),
+    radial-gradient(1px 1px at 260px 150px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 70px 180px, #cdd7ff, transparent);
+  background-size: 300px 220px;
+  opacity: .8;
+}
+body::after {
+  background-image:
+    radial-gradient(3px 3px at 40px 30px, rgba(255,255,255,.85), transparent),
+    radial-gradient(2px 2px at 150px 110px, rgba(255,255,255,.7), transparent),
+    radial-gradient(3px 3px at 90px 190px, rgba(255,255,255,.8), transparent),
+    radial-gradient(2px 2px at 220px 60px, rgba(255,255,255,.6), transparent);
+  background-size: 260px 260px;
+  animation: snow 16s linear infinite;
+}
+@keyframes snow { to { background-position: 40px 260px; } }
+
+.layout { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+
+.intro { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 28px; }
+@media (max-width: 860px) { .intro { position: static; } }
+.kicker { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 4.6vw, 46px); line-height: 1.12; margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--gold); display: block; margin-top: 6px; }
+.sub { margin: 0; color: var(--muted); font-size: 18px; max-width: 46ch; }
+.how { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--ink); font-size: 16px; }
+.how li { display: flex; gap: 10px; align-items: baseline; }
+.how li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); transform: translateY(-1px); }
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bar { flex: 1 1 180px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .4s; border-radius: 5px; }
+.count { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
+.reset { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 4px; }
+.reset:hover { color: var(--ink); }
+.finale { padding: 16px 18px; border: 1.5px solid var(--gold); border-radius: 12px; max-width: 46ch; }
+.finale[hidden] { display: none !important; }
+.finale strong { font-family: var(--display); font-size: 20px; color: var(--gold); display: block; margin-bottom: 2px; font-weight: 600; }
+
+/* the house */
+.house { position: relative; width: 100%; max-width: 500px; margin: 0 auto; padding-top: 74px; }
+.chimney { position: absolute; top: 4px; width: 38px; height: 70px; background: var(--brick-dark); border-radius: 3px 3px 0 0; z-index: 0; }
+.chimney::before { content: ""; position: absolute; left: -5px; right: -5px; top: -10px; height: 14px; background: var(--snow); border-radius: 8px; }
+.chimney.a { left: 17%; }
+.chimney.b { right: 15%; }
+.roof { position: relative; z-index: 1; height: 62px; margin: 0 -2%; background: var(--slate); clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
+.roof::before { content: ""; position: absolute; left: 7%; right: 7%; top: 0; height: 14px; background: var(--snow); border-radius: 7px; }
+.roof .attic { position: absolute; left: 50%; bottom: 0; width: 38px; height: 38px; transform: translateX(-50%); background: var(--trim); border-radius: 19px 19px 0 0; }
+.roof .attic::after { content: ""; position: absolute; inset: 5px 5px 0; background: var(--glow); border-radius: 14px 14px 0 0; }
+.lights { position: relative; z-index: 2; height: 10px; margin-top: -6px; background-image: radial-gradient(4px 4px at 50% 50%, #ff6b5f 96%, transparent), radial-gradient(4px 4px at 50% 50%, #ffd45f 96%, transparent), radial-gradient(4px 4px at 50% 50%, #6fdc9a 96%, transparent), radial-gradient(4px 4px at 50% 50%, #7fb4ff 96%, transparent); background-size: 100% 100%; }
+.lights { display: flex; justify-content: space-around; padding: 0 3%; background: none; }
+.lights i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes twinkle { 50% { opacity: .45; } }
+
+.wall {
+  position: relative; z-index: 1;
+  background-color: var(--brick);
+  background-image:
+    linear-gradient(rgba(255,235,220,.16) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(60,10,5,.22) 2px, transparent 2px);
+  background-size: 100% 16px, 40px 16px;
+  padding: 26px 22px 0;
+  box-shadow: inset 0 0 0 4px rgba(0,0,0,.12);
+}
+.windows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 14px; }
+.doorrow { display: flex; justify-content: center; padding-top: 26px; }
+.frontdoor { position: relative; width: 26%; min-width: 70px; aspect-ratio: 4 / 5; background: var(--green); border: 6px solid var(--trim); border-bottom: 0; border-radius: 60px 60px 0 0; box-shadow: inset 0 0 0 3px rgba(0,0,0,.15); }
+.frontdoor::before { content: ""; position: absolute; left: 50%; top: 8%; width: 46%; aspect-ratio: 1; transform: translateX(-50%); border: 5px solid #1e6a3c; border-radius: 50%; box-shadow: 0 0 0 2px #c93a3a inset; }
+.frontdoor::after { content: ""; position: absolute; left: 50%; bottom: 40%; width: 6px; height: 26px; transform: translateX(-10px); background: var(--gold); border-radius: 3px; box-shadow: 14px 0 0 var(--gold); }
+.ground { position: relative; z-index: 2; height: 26px; background: var(--snow); border-radius: 14px 14px 0 0; margin: -2px -3% 0; box-shadow: 0 -4px 0 rgba(255,255,255,.2); }
+
+/* windows */
+.win { all: unset; box-sizing: border-box; position: relative; display: block; aspect-ratio: 4 / 5; cursor: pointer; perspective: 500px; background: var(--trim); padding: 5px 5px 18px; border-radius: var(--rt, 4px) var(--rt, 4px) 3px 3px; box-shadow: 0 4px 0 rgba(0,0,0,.28); }
+.win:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.kind-arch { --rt: 40px; }
+.kind-awning::before { content: ""; position: absolute; left: -6px; right: -6px; top: -12px; height: 14px; border-radius: 3px 3px 7px 7px; background: repeating-linear-gradient(90deg, #cf3b3b 0 9px, #f6efe0 9px 18px); box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 3; }
+.glass { position: relative; display: block; width: 100%; height: 100%; background: linear-gradient(var(--trim), var(--trim)) center / 3px 100% no-repeat, linear-gradient(var(--trim), var(--trim)) center / 100% 3px no-repeat, var(--night); border-radius: calc(var(--rt, 4px) - 4px) calc(var(--rt, 4px) - 4px) 0 0; transition: background-color .5s; }
+.kind-arch .glass { border-radius: 34px 34px 0 0; }
+.term { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; font-family: var(--display); font-weight: 600; font-size: clamp(9px, 1.55vw, 13px); line-height: 1.1; color: #3a2606; opacity: 0; transition: opacity .4s .25s; overflow-wrap: anywhere; z-index: 0; }
+.term span { background: rgba(255, 244, 214, .86); padding: 2px 4px; border-radius: 4px; }
+.l, .r { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--cover, var(--red)); transition: transform .7s cubic-bezier(.3, .7, .2, 1); z-index: 1; }
+.l { left: 0; transform-origin: left center; border-radius: inherit; border-top-right-radius: 0; box-shadow: inset -2px 0 0 rgba(0,0,0,.2); }
+.r { right: 0; transform-origin: right center; box-shadow: inset 2px 0 0 rgba(0,0,0,.2); }
+.kind-shutter .l, .kind-shutter .r { background: repeating-linear-gradient(180deg, #34674e 0 5px, #244a38 5px 7px); }
+.kind-arch .l { border-top-left-radius: 34px; }
+.kind-arch .r { border-top-right-radius: 34px; }
+.sill { position: absolute; left: -4px; right: -4px; bottom: -3px; height: 21px; background: var(--trim); border-radius: 3px; box-shadow: 0 3px 0 rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 14px; color: #5b3b2e; font-variant-numeric: tabular-nums; z-index: 2; }
+.win:hover .l { transform: rotateY(-22deg); }
+.win:hover .r { transform: rotateY(22deg); }
+.win.open .glass { background-color: var(--glow); }
+.win.open .l { transform: rotateY(-108deg); }
+.win.open .r { transform: rotateY(108deg); }
+.win.open .term { opacity: 1; }
+.win.open .sill { color: #8a7d62; }
+.win.today { box-shadow: 0 0 0 3px var(--gold), 0 0 18px 4px rgba(255, 200, 97, .55), 0 4px 0 rgba(0,0,0,.28); }
+.c0 { --cover: var(--red); }
+.c1 { --cover: var(--mustard); }
+.c2 { --cover: var(--cream); }
+.c3 { --cover: #2d6a62; }
+
+/* lesson card */
+dialog { border: 0; padding: 0; background: transparent; color: var(--card-ink); width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: visible; }
+dialog::backdrop { background: rgba(8, 11, 30, .78); }
+.card { background: var(--card); border-radius: 18px; padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.5); border-top: 8px solid var(--brick); }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.daytag { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--brick); }
+.x { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--card-muted); padding: 2px 8px; border-radius: 6px; }
+.x:hover { color: var(--card-ink); }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 6vw, 40px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.analogy { font-family: var(--display); font-weight: 500; font-size: clamp(18px, 3.2vw, 21px); line-height: 1.4; margin: 0; }
+.block { display: flex; flex-direction: column; gap: 4px; }
+.label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--card-muted); }
+.block p { margin: 0; }
+.oneline { border-top: 2px dashed #d3c9b2; padding-top: 14px; font-weight: 700; margin: 0; }
+.nav { display: flex; justify-content: space-between; gap: 10px; }
+.nav button { font: inherit; font-weight: 700; font-size: 15px; background: var(--card-ink); color: var(--card); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+.nav button:hover { background: #343c5c; }
+.nav button:disabled { opacity: .3; cursor: default; }
+.nav button:focus-visible, .x:focus-visible, .reset:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 480px) { .wall { padding: 20px 14px 0; } .windows { gap: 20px 10px; } .sill { font-size: 12px; height: 18px; } .win { padding-bottom: 15px; } }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } .lights i { animation: none; } .l, .r, .bar > i, .glass, .term { transition: none; } .win:hover .l, .win:hover .r { transform: none; } }
+</style>
+
+<div class="layout">
+  <section class="intro">
+    <div class="kicker">24 windows · 24 ideas</div>
+    <h1>If you want to learn the fundamentals of AI this holiday season, <em>I built you an advent calendar.</em></h1>
+    <p class="sub">Each window hides one idea, explained with a plain-English analogy and a real-world use.</p>
+    <ul class="how">
+      <li>Open one window a day. It takes about a minute.</li>
+      <li>The numbers are scrambled, so find today's window.</li>
+      <li>By December 24 you'll know the words everyone keeps using.</li>
+    </ul>
+    <div class="progress">
+      <div class="bar" role="progressbar" aria-label="Windows opened" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><i id="fill"></i></div>
+      <span class="count" id="count">0 of 24 opened</span>
+      <button class="reset" id="reset" type="button">Start over</button>
+    </div>
+    <div class="finale" id="finale" hidden>
+      <strong>All 24 windows are lit.</strong>
+      You now know more AI vocabulary than most people at the holiday party. Try explaining one to a friend. That's the best way to make it stick.
+    </div>
+  </section>
+
+  <div class="house" aria-label="Advent calendar townhouse">
+    <span class="chimney a"></span><span class="chimney b"></span>
+    <div class="roof"><span class="attic"></span></div>
+    <div class="lights" aria-hidden="true" id="lights"></div>
+    <div class="wall">
+      <div class="windows" id="windows"></div>
+      <div class="doorrow"><span class="frontdoor" aria-hidden="true"></span></div>
+    </div>
+    <div class="ground"></div>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="t">
+  <div class="card">
+    <div class="card-top"><span class="daytag" id="daytag"></span><button class="x" id="close" type="button" aria-label="Close">×</button></div>
+    <h2 id="t"></h2>
+    <p class="analogy" id="analogy"></p>
+    <div class="block"><span class="label">In real life</span><p id="real"></p></div>
+    <p class="oneline" id="one"></p>
+    <div class="nav"><button id="prev" type="button">← Previous</button><button id="next" type="button">Next →</button></div>
+  </div>
+</dialog>
+
+<script>
+var DAYS = [
+  ["Prompt", "Think of ordering at a restaurant. Say \"a burger\" and you get a burger. Say \"medium-rare, no onions, extra pickles\" and you get the one you actually wanted.", "Asking \"summarize this email\" gets a vague blob. Asking \"summarize this email in three bullets for my boss and flag any deadlines\" gets something you can forward.", "A prompt is the instruction you give an AI, and clearer instructions get better answers."],
+  ["Tokens", "The AI doesn't read words. It reads Lego bricks of text. Common words are one brick, and rare words get snapped together from several.", "Usage limits and pricing are counted in tokens, not words. One token is roughly three quarters of a word, so \"unbelievable\" costs more than \"cat\".", "A token is the small chunk of text an AI reads and writes, and everything is measured in them."],
+  ["Models", "Picture a chef who has cooked a million meals. The model is the trained chef, not the recipe book. All that practice is baked into how they cook.", "Claude, GPT and Gemini are all models. Some are fast and cheap for quick jobs, others are slower and deeper for hard problems. You pick the chef for the meal.", "A model is the trained AI system that turns your question into an answer."],
+  ["Training data", "Think of everything a child hears before they ever speak a sentence. What goes in shapes what comes out.", "A model that never read legal contracts will be shaky at drafting them. That's why companies care so much about what their AI learned from.", "An AI can only be as good, and as fair, as the material it learned from."],
+  ["Context window", "Think of a desk. The AI can only use what's on the desk right now. When the desk fills up, the oldest papers slide off the edge.", "Pasting a 200-page report only works if it fits on the desk. In a very long chat, the AI may forget what you told it at the start.", "The context window is how much text an AI can keep in view at one time."],
+  ["Neural network", "Imagine a huge wall of dimmer switches. Each one takes a signal in, turns it up or down a little, and passes it on. Billions of them together can spot a cat or finish your sentence.", "Your phone unlocking when it sees your face. Spam filters. The autocomplete in your email.", "A neural network is layers of simple adjustable switches that together learn patterns."],
+  ["Parameters", "Those dimmer switches have settings. Parameters are the settings. Training is the long process of nudging billions of dials until the output gets good.", "When you see \"7B\" or \"70B\" in a model's name, that's billions of parameters. Bigger isn't always better: smaller models can run on a laptop or phone.", "Parameters are the learned dials inside a model, and more of them usually means more capability and more cost."],
+  ["Embeddings", "Imagine a map where meaning is location. \"Dog\" and \"puppy\" live on the same street. \"Invoice\" is across town.", "A music app suggesting songs that sit near the ones you already love. A photo app grouping pictures of beaches together.", "Embeddings turn words and ideas into coordinates so a computer can tell which things mean similar stuff."],
+  ["Semantic search", "Picture a librarian who understands what you mean, not just what you typed. Ask for \"books about feeling stuck at work\" and she hands you career-change memoirs, even though none of them has those words in the title.", "Typing \"send my money back\" into a help center and landing on the refund policy. The words don't match. The meaning does.", "Semantic search finds results by meaning instead of exact keywords."],
+  ["Attention", "Read this: \"The trophy didn't fit in the suitcase because it was too big.\" What is \"it\"? You glanced back at the right word without thinking. Attention lets a model do the same highlighting.", "Translation that gets pronouns right. Summaries that keep the important sentence and drop the filler.", "Attention lets a model decide which earlier words matter most for the word it's writing now."],
+  ["Inference", "Training is studying for the exam. Inference is sitting the exam. The learning is done. Now the model is just answering.", "Every time you press enter in a chat, that's inference. It's why replies take a moment and why each one costs a little to run.", "Inference is the model actually answering, as opposed to learning."],
+  ["Temperature", "Think of a creativity dial. Turn it cold and the model always picks the safest next word. Turn it hot and it takes more adventurous bets.", "Low for pulling numbers out of invoices, where you want the same answer every time. High for brainstorming 20 wild slogans.", "Temperature controls how predictable or surprising an AI's answers are."],
+  ["Hallucination", "Think of the confident friend at a party who never says \"I don't know.\" They produce what sounds right, whether or not they checked.", "An AI inventing a book citation or a policy that doesn't exist. The fix is to give it real documents and ask it to show its sources.", "A hallucination is a fluent, confident answer that happens to be wrong."],
+  ["Prompt engineering", "It's like briefing a new intern. You say who they are for this task, what you want, what the result should look like, and you show one example of a good one.", "A reusable template for your weekly status report: role, goal, format, tone, one sample. Fill in the blanks each week and get a consistent result.", "Prompt engineering is writing instructions the way you'd brief a smart newcomer who knows nothing about your situation."],
+  ["Fine-tuning", "Same chef, but now a month at pastry school. The skills they already had get specialized.", "A bank training a model on years of its own customer replies so it sounds like the bank, not like the internet.", "Fine-tuning is extra training that turns a general model into a specialist."],
+  ["RAG", "Think of an open-book exam. Before answering, the model flips through your documents and finds the right page. RAG stands for retrieval-augmented generation.", "A company chatbot that answers \"where's the IT desk?\" from the real employee handbook instead of guessing.", "RAG means the AI looks things up in your material before it answers."],
+  ["Tool calling", "Give the chef a thermometer and a phone. They don't need to guess the oven temperature or remember the supplier's number.", "AI is shaky at exact math and doesn't know today's weather. With a calculator and a search tool, it asks for the answer and then explains it.", "Tool calling lets an AI use outside helpers for the things it can't do well alone."],
+  ["Agents", "A chatbot answers a question. An agent runs an errand. It makes a plan, tries a step, checks the result, and adjusts.", "\"Find the cheapest Friday flight to Denver and add it to my calendar\" means searching, comparing, and booking across several steps.", "An agent is an AI that works toward a goal over many steps instead of replying once."],
+  ["MCP", "Think of USB-C. One plug shape, and any device connects to any charger. MCP is that plug for AI and tools.", "Connecting an AI assistant to your calendar, your files, and your team chat without anyone building a custom connection for each pair.", "MCP is a shared standard that lets AI assistants plug into the tools and data you already use."],
+  ["Multimodal", "Some people only read. Others can read, look at pictures, and listen. Multimodal models can do all of it.", "Take a photo of your fridge and ask what's for dinner. Upload a chart and ask what changed in March.", "A multimodal model understands more than text: images, audio, and sometimes video."],
+  ["Reasoning", "It's the \"show your work\" rule from math class. Working through the steps usually beats blurting the answer.", "Planning a project timeline or finding a bug. Models that think step by step first make fewer silly mistakes on harder problems.", "Reasoning means the model works through a problem in steps before it answers."],
+  ["Human feedback", "Picture a taste-test panel. People rank two answers, and the kitchen learns which one people prefer.", "It's a big reason assistants are polite and to the point instead of rambling or rude. Thousands of ranked answers shaped that tone.", "Human feedback trains a model toward the answers people actually like."],
+  ["Bias & guardrails", "A mirror with a safety rail. The model reflects what it learned, flaws included, and guardrails are the rails that keep it from going somewhere harmful.", "Testing a hiring tool to see whether it treats similar candidates differently. Or a bank assistant that refuses to share another customer's details.", "Models inherit bias from their data, so we test for it and add limits around what they can do."],
+  ["Human in the loop", "A pilot with autopilot. The machine flies most of the trip, and the human handles takeoff, landing, and anything strange.", "AI drafts the reply, and you press send. AI flags the odd invoice, and an accountant decides.", "The safest way to use AI is to let it do the work and keep a person on the decisions that matter."]
+];
+/* scrambled layout, like the numbers on a felt advent tree */
+var ORDER = [7,19,3,12, 22,1,15,9, 4,17,24,10, 13,6,20,2, 18,11,5,23, 8,21,14,16];
+var KINDS = ["arch", "flat", "awning", "shutter"];
+var KEY = "ai-advent-opened-v2";
+var opened = {};
+try { opened = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { opened = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} }
+
+var wins = document.getElementById("windows");
+var dlg = document.getElementById("dlg");
+var cur = 0;
+var now = new Date();
+var todayNum = now.getMonth() === 11 && now.getDate() <= 24 ? now.getDate() : 0;
+
+ORDER.forEach(function (n, p) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.dataset.n = n;
+  var kind = KINDS[(p + Math.floor(p / 4)) % 4];
+  b.className = "win kind-" + kind + " c" + ((p * 3 + Math.floor(p / 4)) % 4) + (n === todayNum ? " today" : "");
+  b.innerHTML = '<span class="glass"><span class="term"><span></span></span><span class="l"></span><span class="r"></span></span><span class="sill">' + n + "</span>";
+  b.querySelector(".term span").textContent = DAYS[n - 1][0];
+  b.addEventListener("click", function () { show(n); });
+  wins.appendChild(b);
+});
+
+var lights = document.getElementById("lights");
+var lc = ["#ff6b5f", "#ffd45f", "#6fdc9a", "#7fb4ff"];
+for (var i = 0; i < 14; i++) {
+  var s = document.createElement("i");
+  s.style.setProperty("--c", lc[i % 4]);
+  s.style.setProperty("--d", (i % 5) * 0.4 + "s");
+  lights.appendChild(s);
+}
+
+function render() {
+  var c = 0;
+  [].forEach.call(wins.children, function (b) {
+    var n = +b.dataset.n;
+    var o = !!opened[n];
+    if (o) c++;
+    b.classList.toggle("open", o);
+    b.setAttribute("aria-label", "Window " + n + (o ? ", " + DAYS[n - 1][0] + ", opened" : ""));
+  });
+  document.getElementById("count").textContent = c + " of 24 opened";
+  document.getElementById("fill").style.width = (c / 24 * 100) + "%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", c);
+  document.getElementById("finale").hidden = c < 24;
+}
+
+function show(n) {
+  cur = n;
+  var d = DAYS[n - 1];
+  opened[n] = 1; save(); render();
+  document.getElementById("daytag").textContent = "Window " + n + " of 24";
+  document.getElementById("t").textContent = d[0];
+  document.getElementById("analogy").textContent = d[1];
+  document.getElementById("real").textContent = d[2];
+  document.getElementById("one").textContent = d[3];
+  document.getElementById("prev").disabled = n === 1;
+  document.getElementById("next").disabled = n === 24;
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector(".card").scrollTop = 0;
+}
+
+document.getElementById("prev").addEventListener("click", function () { if (cur > 1) show(cur - 1); });
+document.getElementById("next").addEventListener("click", function () { if (cur < 24) show(cur + 1); });
+document.getElementById("close").addEventListener("click", function () { dlg.close(); });
+dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+document.getElementById("reset").addEventListener("click", function () { opened = {}; save(); render(); });
+render();
+</script>
+
+</html>
